@@ -461,7 +461,9 @@ close --expect "$(cstamp)" \
 RVAULT="${SANDBOX}/reader-vault"
 mkdir -p "${RVAULT}"
 cp "${CNOTE}" "${RVAULT}/"
-out="$(SBW_VAULT="${RVAULT}" "${ENGINE}/scripts/check-followups.py" --recent --no-landed 2>&1)"
+# --as-of the note's own day: --recent only searches notes from the last 90
+# days, so a fixed date reads as an empty report once the calendar passes it.
+out="$(SBW_VAULT="${RVAULT}" "${ENGINE}/scripts/check-followups.py" --recent --no-landed --as-of "${CDAY}" 2>&1)"
 TESTS_RUN=$((TESTS_RUN + 1))
 case "${out}" in
   *"barcode PR"*) fail "an item closed #outcome/done leaves the open list" "${out}" ;;
