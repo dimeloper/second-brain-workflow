@@ -7,8 +7,8 @@ description: >-
   promote engineering practice notes, then commit and push. Runs from inside the working repo; the vault lives
   elsewhere. Use when the user says update second brain, update my second
   brain, capture this session, log this to second brain, second brain this,
-  publish second brain, commit the vault, push practices, or backfill
-  project docs.
+  publish second brain, commit the vault, push practices, backfill
+  project docs, or send my projects to Hindbrain.
 ---
 
 # Update second brain
@@ -941,6 +941,42 @@ declined is a normal outcome. Write what was approved and nothing else.
 shows up across three of the drafts, that is a note for `## Vault candidates`
 and a normal Step 6 proposal, with its own provenance — not something the
 backfill decides.
+
+## Hindbrain mode — only when asked for it by name
+
+**Never part of a normal wrap-up.** This runs when the user says *send my
+projects to Hindbrain*, *import my vault into Hindbrain*, or the same in their
+own words. It reads the vault and writes nothing to it.
+
+Hindbrain keeps one confirmed brief per project that every connected assistant
+reads. Its `propose_project` tool only *suggests* a project: nothing exists in
+Hindbrain until the owner clicks Add on their Projects page, so sending all of
+them is safe, and choosing which to keep is the owner's step, not yours.
+
+1. **Check the connector.** A Hindbrain connector must be connected with
+   "Let it suggest new projects" allowed; its tool list then includes
+   `propose_project`. If it does not, stop and say how to fix it: reconnect
+   Hindbrain and tick that option on the consent page. Do not fall back to
+   anything else.
+2. **Convert.** Run
+   `~/second-brain-workflow/scripts/hindbrain-suggestions.py`, adding
+   `--project <slug>` (repeatable) when the user named some. It prints one entry
+   per live project: `idempotency_key`, `project` (the tool's argument) and
+   `not_sent` counts.
+3. **Show the list before sending.** Name each project with its rule and next
+   item counts, and ask once whether to send all of them or which ones. One
+   question for the batch, not one per project.
+4. **Send.** For each approved entry call `propose_project` with exactly its
+   `idempotency_key` and `project`. Do not rewrite the fields: the brief
+   should say what the vault says. A repeat with an unchanged note returns the
+   existing suggestion, so a retry is safe.
+5. **When one is refused as a secret,** the error names the reason. Find the
+   rule or next item that holds the value, drop it from that entry, and send
+   the rest once more with the key suffixed `-r1`. Report what you dropped. Never
+   paste the value into the report.
+6. **Report:** sent, already pending, refused and why, and the `review_url`,
+   which is where the owner adds them. Mention that each added project counts
+   towards their plan's project limit and suggestions do not.
 
 ## Relationship to other skills
 

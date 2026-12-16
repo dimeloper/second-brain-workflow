@@ -17,6 +17,19 @@ write release notes, not two to keep in sync by hand.
 
 ## [Unreleased]
 
+### Added
+
+- `scripts/hindbrain-suggestions.py` turns each live vault project into a
+  Hindbrain `propose_project` call, printed as JSON: name and overview from the
+  H1 and TL;DR, focus from Direction, rules from Constraints, the repository from
+  an `owner/repo` the note names, and up to five open follow-ups that say "done
+  when" as next items. Cast, Artifacts and claim markers are left out. The
+  idempotency key hashes the suggestion, so a re-run of an unchanged note
+  repeats the call and a changed note becomes a new suggestion.
+- update-second-brain gains a Hindbrain mode, run only when asked ("send my
+  projects to Hindbrain"): convert, show the list, ask once, send through the
+  connector, and report what was sent or refused.
+
 ## [0.61.0] - 2026-09-22
 
 ### Added
