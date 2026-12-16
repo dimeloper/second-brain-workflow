@@ -29,6 +29,16 @@ write release notes, not two to keep in sync by hand.
 - update-second-brain gains a Hindbrain mode, run only when asked ("send my
   projects to Hindbrain"): convert, show the list, ask once, send through the
   connector, and report what was sent or refused.
+- `scripts/hindbrain-session-log.py` turns one repo's work in a daily note into
+  a Hindbrain `log_session` call: the `## Built (<repo>: …)` titles as the
+  summary (a `## Built (a + b: …)` block counts for both), their bullets as done,
+  the note's open follow-ups for the repo as next, and the links they cite. Exit
+  3 when the repo built nothing that day.
+- update-second-brain Step 5d logs the session to Hindbrain at wrap-up when a
+  connector with `log_session` is present, and skips silently when not. It
+  matches the repo to a project through `list_projects`, names the next items
+  the session finished from `get_brief`, and drops the one line a secret refusal
+  names. The entry goes on the project's ledger and never changes the brief.
 
 ## [0.61.0] - 2026-09-22
 
