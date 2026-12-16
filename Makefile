@@ -105,7 +105,7 @@ lint-python:
 	  scripts/project-candidates.py scripts/project-for.py scripts/lib/projects.py \
   scripts/check-markdown.py scripts/lib/markdown.py scripts/context-sources.py \
 	  scripts/recent-work.py scripts/onboarding-state.py scripts/lib/onboarding.py \
-	  scripts/hindbrain-suggestions.py \
+	  scripts/hindbrain-suggestions.py scripts/hindbrain-session-log.py \
 	  && echo "python syntax OK"
 
 # Tests run entirely against fixtures in $$TMPDIR. They must never touch a real

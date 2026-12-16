@@ -672,6 +672,39 @@ thread as closed because one of its copies is.
   unanswered one before the capture is published leaves the daily note
   uncommitted — the exact failure Step 5 exists to prevent.
 
+## Step 5d — Log the session to Hindbrain, when it is connected
+
+**Skip this step silently** unless a Hindbrain connector is available and its
+tool list includes `log_session`. There is nothing to set up and nothing to ask
+about when it is not. Never fall back to another tool.
+
+Hindbrain keeps a ledger per project that every connected assistant reads. A
+session log goes on it at once and never changes the project's brief, so this
+needs no approval: it is the same record the daily note just got, in the place
+the user's other tools look.
+
+1. **Find the project.** Call `list_projects` and match this repo by its
+   `repository_url`, or failing that by name. No match, or more than one: skip,
+   and say in the report that this repo has no Hindbrain project. Never create
+   one from here; that is Hindbrain mode's job, on request.
+2. **Convert.** Run
+   `~/second-brain-workflow/scripts/hindbrain-session-log.py --repo <this repo>`
+   (add `--date` when the capture went into another day's note). Exit 3 means
+   this session built nothing in the note for this repo: skip.
+3. **Name what it finished.** Call `get_brief` for the project and compare its
+   open next items with what this session did. Put the ids of the ones it
+   finished in `closed_next_ids`, only when the session plainly did that item.
+   This is a claim on the ledger; the brief still closes an item only through a
+   confirmed update, so an unsure one is left out, not guessed.
+4. **Send.** Call `log_session` with the project id, the printed
+   `idempotency_key`, and the printed `session` plus `closed_next_ids` and
+   `assistant` (the tool you are, such as "Claude Code"). When you know when the
+   session started and ended, add `started_at` and `ended_at`; never estimate
+   them. A repeat with an unchanged note returns the existing entry.
+5. **When it is refused as a secret,** the error names the line, such as
+   `done[2]`. Drop that line and send once more with the key suffixed `-r1`.
+   Never paste the value into the report.
+
 ## Step 6 — Propose practice-note changes (approval required)
 
 Derive candidates in three buckets. **Propose all of them in one message and wait
@@ -841,6 +874,9 @@ or the product repo as part of this skill.
   render mode if it was onboarded. A decline is worth one line too — it is a
   decision that now lives on this machine, and the line is where a reader finds
   out it can be undone
+- The Hindbrain session log, if Step 5d sent one: the project, which next
+  items it reported finished, and any line it dropped. One clause when there is
+  no connector or no matching project
 - Whether a write was ever refused as stale, and what you re-read — a wrap-up
   that raced another session is worth one line, not silence
 
