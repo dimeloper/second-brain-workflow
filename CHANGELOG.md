@@ -19,6 +19,12 @@ write release notes, not two to keep in sync by hand.
 
 ### Added
 
+- `scripts/hindbrain-pull.py` turns Hindbrain `list_activity` pages into one
+  daily-note block per day: each session another tool logged becomes a
+  `## Built (<repo>: …)` block marked second-hand with the assistant's name,
+  its next lines become open follow-ups, and its id is kept so a second pull
+  skips it. update-second-brain Step 5e runs it at wrap-up when the connector
+  offers `list_activity`.
 - `scripts/hindbrain-suggestions.py` turns each live vault project into a
   Hindbrain `propose_project` call, printed as JSON: name and overview from the
   H1 and TL;DR, focus from Direction, rules from Constraints, the repository from
