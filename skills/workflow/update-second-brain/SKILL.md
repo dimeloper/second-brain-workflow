@@ -705,6 +705,30 @@ the user's other tools look.
    `done[2]`. Drop that line and send once more with the key suffixed `-r1`.
    Never paste the value into the report.
 
+## Step 5e — Copy in what other tools did, when Hindbrain is connected
+
+**Skip this step silently** unless the Hindbrain connector lists
+`list_activity`. Work done in a cloud Claude, Codex or Grok session never
+passes through this machine; those tools log it to Hindbrain, and this step is
+how it reaches the vault.
+
+1. **Fetch.** Call `list_activity` with `since` seven days ago (UTC, ISO 8601).
+   While the result has `next_since`, call again with it, and keep every page.
+   This connection's own logs are left out by the server.
+2. **Convert.** Save the pages as a JSON list and run
+   `~/second-brain-workflow/scripts/hindbrain-pull.py --activity <file>`. Add
+   `--map <project_id>=<repo>` for a project whose id is not a vault slug; read
+   the repo from `get_brief`'s `repository_url` when you need it. Entries
+   already in a note are skipped by id, so the seven-day window is safe to repeat.
+3. **Write** each printed day with the appender, against that day's note:
+   `append-daily-block.py --date <date> --expect "$(… --date <date> --stamp --quiet)" --block <file>`.
+   Nothing printed means nothing to copy: say nothing.
+4. **Commit** those notes with the Step 5 capture's mechanics if Step 5 has
+   already run (a second commit, `capture: pull <n> session(s) from Hindbrain`).
+
+The lines are marked `[second-hand, <assistant> via Hindbrain]`: they are what
+another tool reported, and this session did not see the work.
+
 ## Step 6 — Propose practice-note changes (approval required)
 
 Derive candidates in three buckets. **Propose all of them in one message and wait
@@ -877,6 +901,8 @@ or the product repo as part of this skill.
 - The Hindbrain session log, if Step 5d sent one: the project, which next
   items it reported finished, and any line it dropped. One clause when there is
   no connector or no matching project
+- What Step 5e copied in from other tools: how many sessions, into which notes.
+  Nothing when there was nothing new
 - Whether a write was ever refused as stale, and what you re-read — a wrap-up
   that raced another session is worth one line, not silence
 
